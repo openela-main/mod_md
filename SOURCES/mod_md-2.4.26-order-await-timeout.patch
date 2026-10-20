@@ -1,0 +1,48 @@
+commit 50c8bc8088279f2e97151c7a210a4913aa2692fe
+Author: Stefan Eissing <stefan@eissing.org>
+Date:   Wed Jan 15 11:12:24 2025 +0100
+
+    PR 357, ACME order processing, handle errors
+    
+    When waiting for an ACME order to process to its stages and an error
+    occured, add information to the result collection at what stage of
+    processing the order failed.
+    
+    refs #351
+
+diff --git a/src/md_acmev2_drive.c b/src/md_acmev2_drive.c
+index 9dfca96..1eda1dc 100644
+--- a/src/md_acmev2_drive.c
++++ b/src/md_acmev2_drive.c
+@@ -152,11 +152,17 @@ retry:
+     
+     rv = md_acme_order_monitor_authzs(ad->order, ad->acme, d->md,
+                                       ad->authz_monitor_timeout, result, d->p);
+-    if (APR_SUCCESS != rv) goto leave;
++    if (APR_SUCCESS != rv) {
++      md_result_set(result, rv, "Error waiting on domain names to be validated");
++      goto leave;
++    }
+ 
+     rv = md_acme_order_await_ready(ad->order, ad->acme, d->md,
+                                    ad->authz_monitor_timeout, result, d->p);
+-    if (APR_SUCCESS != rv) goto leave;
++    if (APR_SUCCESS != rv) {
++      md_result_set(result, rv, "Error waiting for order to become ready");
++      goto leave;
++    }
+ 
+     if (MD_ACME_ORDER_ST_READY == ad->order->status) {
+         rv = md_acme_drive_setup_cred_chain(d, result);
+@@ -166,7 +172,10 @@ retry:
+ 
+     rv = md_acme_order_await_valid(ad->order, ad->acme, d->md, 
+                                    ad->authz_monitor_timeout, result, d->p);
+-    if (APR_SUCCESS != rv) goto leave;
++    if (APR_SUCCESS != rv) {
++      md_result_set(result, rv, "Error waiting for order to become valid.");
++      goto leave;
++    }
+     
+     if (!ad->order->certificate) {
+         md_result_set(result, APR_EINVAL, "Order valid, but certificate url is missing.");

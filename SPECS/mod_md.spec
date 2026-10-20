@@ -3,7 +3,7 @@
 
 Name:           mod_md
 Version:        2.4.26
-Release:        2%{?dist}.1
+Release:        2%{?dist}.2
 Summary:        Certificate provisioning using ACME for the Apache HTTP Server
 License:        ASL 2.0
 URL:            https://icing.github.io/mod_md/
@@ -12,6 +12,8 @@ Patch1:         mod_md-2.0.8-state_dir.patch
 Patch2:         mod_md-2.4.26-CVE-2025-55753.patch
 # https://github.com/apache/httpd/commit/5b1edb79aa2d0f8e4424de64879c46c1942e460a
 Patch3:         mod_md-2.4.26-CVE-2026-29168.patch
+# https://github.com/icing/mod_md/commit/50c8bc8088279f2e97151c7a210a4913aa2692fe
+Patch4:         mod_md-2.4.26-order-await-timeout.patch
 BuildRequires:  make
 BuildRequires:  gcc
 BuildRequires:  pkgconfig, httpd-devel >= 2.4.41, openssl-devel >= 1.1.0, jansson-devel, libcurl-devel, xmlto
@@ -62,6 +64,9 @@ echo "LoadModule md_module modules/mod_md.so" > %{buildroot}%{_httpd_modconfdir}
 %{_mandir}/man1/*
 
 %changelog
+* Tue Sep 15 2026 Martin Osvald <mosvald@redhat.com> - 1:2.4.26-2.2
+- Resolves: RHEL-260407 - Fix crash when ACME order finalization times out
+
 * Thu Jun 25 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 1:2.4.26-2.1
 - Resolves: RHEL-175644 - mod_md: OCSP response limits
   (CVE-2026-29168)
