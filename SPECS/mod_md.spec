@@ -3,7 +3,7 @@
 
 Name:           mod_md
 Version:        2.4.26
-Release:        2%{?dist}.2
+Release:        4%{?dist}.1
 Summary:        Certificate provisioning using ACME for the Apache HTTP Server
 License:        ASL 2.0
 URL:            https://icing.github.io/mod_md/
@@ -14,6 +14,8 @@ Patch2:         mod_md-2.4.26-CVE-2025-55753.patch
 Patch3:         mod_md-2.4.26-CVE-2026-29168.patch
 # https://github.com/icing/mod_md/commit/50c8bc8088279f2e97151c7a210a4913aa2692fe
 Patch4:         mod_md-2.4.26-order-await-timeout.patch
+# https://redhat.atlassian.net/browse/RHEL-310360
+Patch5:         mod_md-2.4.26-CVE-2026-106023.patch
 BuildRequires:  make
 BuildRequires:  gcc
 BuildRequires:  pkgconfig, httpd-devel >= 2.4.41, openssl-devel >= 1.1.0, jansson-devel, libcurl-devel, xmlto
@@ -64,11 +66,15 @@ echo "LoadModule md_module modules/mod_md.so" > %{buildroot}%{_httpd_modconfdir}
 %{_mandir}/man1/*
 
 %changelog
-* Tue Sep 15 2026 Martin Osvald <mosvald@redhat.com> - 1:2.4.26-2.2
-- Resolves: RHEL-260407 - Fix crash when ACME order finalization times out
+* Fri Dec 11 2026 Luboš Uhliarik <luhliari@redhat.com> - 1:2.4.26-4.1
+- Resolves: RHEL-310360 - mod_md: httpd: Denial of Service via NULL pointer
+  dereference in mod_md (CVE-2026-106023)
 
-* Thu Jun 25 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 1:2.4.26-2.1
-- Resolves: RHEL-175644 - mod_md: OCSP response limits
+* Tue Sep 15 2026 Martin Osvald <mosvald@redhat.com> - 1:2.4.26-4
+- Resolves: RHEL-251673 - Fix crash when ACME order finalization times out
+
+* Tue Sep 01 2026 Luboš Uhliarik <luhliari@redhat.com> - 1:2.4.26-3
+- Resolves: RHEL-175640 - mod_md: OCSP response limits
   (CVE-2026-29168)
 
 * Fri Jan 09 2026 Luboš Uhliarik <luhliari@redhat.com> - 1:2.4.26-2
