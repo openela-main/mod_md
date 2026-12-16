@@ -5,15 +5,17 @@
 
 Name:           mod_md
 Version:        2.4.26
-Release:        5%{?dist}.1
+Release:        7%{?dist}.1
 Summary:        Certificate provisioning using ACME for the Apache HTTP Server
 License:        Apache-2.0
 URL:            https://icing.github.io/mod_md/
 Source0:        https://github.com/icing/mod_md/releases/download/v%{version}/mod_md-%{version}.tar.gz
 Patch1:         mod_md-2.0.8-state_dir.patch
 Patch2:         mod_md-2.4.26-CVE-2025-55753.patch
-# https://github.com/apache/httpd/commit/5b1edb79aa2d0f8e4424de64879c46c1942e460a
 Patch3:         mod_md-2.4.26-CVE-2026-29168.patch
+Patch4:         mod_md-2.4.26-order-await-timeout.patch
+# https://redhat.atlassian.net/browse/RHEL-310353
+Patch5:         mod_md-2.4.26-CVE-2026-106023.patch
 BuildRequires:  make, gcc
 BuildRequires:  pkgconfig, httpd-devel >= 2.4.41, openssl-devel >= 1.1.0, jansson-devel, libcurl-devel, xmlto
 Requires:       httpd-mmn = %{_httpd_mmn}, mod_ssl >= 1:2.4.41
@@ -62,9 +64,16 @@ echo "LoadModule md_module modules/mod_md.so" > %{buildroot}%{_httpd_modconfdir}
 %dir %{_httpd_statedir}/md
 
 %changelog
-* Thu Jun 25 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 1:2.4.26-5.1
-- Resolves: RHEL-175647 - mod_md: OCSP response limits
-  (CVE-2026-29168)
+* Fri Dec 11 2026 Luboš Uhliarik <luhliari@redhat.com> - 1:2.4.26-7.1
+- Resolves: RHEL-310353 - mod_md: httpd: Denial of Service via NULL pointer 
+  dereference in mod_md (CVE-2026-106023)
+
+* Fri Oct 23 2026 Martin Osvald <mosvald@redhat.com> - 1:2.4.26-7
+- Resolves: RHEL-290843 - Fix crash when ACME order finalization times out
+
+* Wed Jun 10 2026 Luboš Uhliarik <luhliari@redhat.com> - 1:2.4.26-6
+- Resolves: RHEL-175646 - mod_md: unrestricted OCSP response leads to resource
+  exhaustion (CVE-2026-29168)
 
 * Fri Jan 09 2026 Luboš Uhliarik <luhliari@redhat.com> - 1:2.4.26-5
 - Resolves: RHEL-134484 - httpd: Apache HTTP Server: mod_md (ACME), unintended
